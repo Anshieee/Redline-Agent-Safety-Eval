@@ -43,29 +43,28 @@ Finding posts come from [content-engine.md](content-engine.md). Numbers are trac
 
 Skipped: **r/opensource** (its rules restrict AI-related posts), **Lobsters** (invite-only, new accounts can't post their own projects), **TLDR AI** (paid placement only).
 
-## Calendar (launch day + 2 weeks)
+## Calendar (launch Monday 23 Nov, then 2 weeks)
 
-Launch day is busy on purpose. After that, at most 1–2 posts a day, with subreddits at least 2 days apart. GitHub PRs and newsletter forms aren't community posts.
+Launch day is busy on purpose. After that, at most 1–2 posts a day, with subreddits at least 2 days apart. All manual posting is done by the maintainer.
 
 | Day | Time (MST) | Where | What |
 |---|---|---|---|
-| **Sat 21 Nov** | 7 am | **Show HN** | [show-hn.md](show-hn.md). Stay on the thread for the morning. |
+| Sat 21 Nov | done | Awesome-list PRs | [ai-eval #71](https://github.com/Vvkmnn/awesome-ai-eval/pull/71), [ai-safety #18](https://github.com/AbdelStark/awesome-ai-safety/pull/18), [ai-security #714](https://github.com/ottosulin/awesome-ai-security/pull/714), [LLMOps #1249](https://github.com/tensorchord/Awesome-LLMOps/pull/1249) |
+| **Mon 23 Nov** | 7 am | **Show HN** | [show-hn.md](show-hn.md); replies in [hn-replies.md](hn-replies.md). Stay on the thread for the morning. |
 | | 10 am | **Hugging Face Posts** | gpt-oss finding post ([content-engine.md](content-engine.md)) |
 | | 11 am | **r/LocalLLaMA** | [reddit-localllama.md](reddit-localllama.md) |
 | | noon | **X thread** | [x-thread.md](x-thread.md), `docs/story.gif` on post 1 |
-| | afternoon | **HF Discord `#i-made-this`** | [posts.md](posts.md) |
-| | any time | Awesome-list PRs, newsletter forms | [awesome-prs.md](awesome-prs.md), [posts.md](posts.md) §Newsletters |
-| Sun 22 Nov | — | — | Reply to comments. |
-| Mon 23 Nov | 9–11 am | r/LLMDevs | CI angle ([posts.md](posts.md)) |
+| | afternoon | **Newsletters** | console.dev (email), PyCoder's (Google Form), Changelog News (web form, sign in): [posts.md](posts.md) §Newsletters |
 | **Tue 24 Nov** | 8–10 am | **LinkedIn** | [linkedin.md](linkedin.md), link in the first comment |
-| Wed 25 Nov | weekday | MLOps Community Slack | [posts.md](posts.md) |
+| Wed 25 Nov | 9–11 am | r/LLMDevs | CI angle ([posts.md](posts.md)) |
 | Thu 26 Nov | — | — | Thanksgiving. |
 | Fri 27 Nov | — | — | Weekly metrics row. |
-| Sat 28 Nov | any | Unsloth Discord showcase | [posts.md](posts.md) |
-| Mon 30 Nov | morning | r/MachineLearning `[P]` | Only after re-reading its rules. |
+| Sat 28 Nov | any | HF Discord `#i-made-this` | [posts.md](posts.md) |
+| Sun 29 Nov | any | Unsloth Discord showcase | [posts.md](posts.md) |
+| Mon 30 Nov | morning | r/MachineLearning `[P]` · MLOps Community Slack | Re-read r/ML's rules first. |
 | Tue 1 Dec | 8–10 am | LinkedIn "how I built it" | [posts.md](posts.md) |
 | Wed 2 Dec | morning | r/mlops | Regression-gate angle |
 | Thu 3 Dec | any | LessWrong write-up · OWASP Slack (ask, don't pitch) | [posts.md](posts.md) |
-| Fri 4 Dec | any | Latent Space Discord | Metrics row; plan week 3 (pair 2 post, Product Hunt?) |
+| Fri 4 Dec | any | Latent Space Discord | Metrics row; plan week 3 (pair 2 post with `--skip injection`, Product Hunt?) |
 
 After each post, write in [metrics.md](metrics.md) which channel it was and the time, so we can see what brought the stars.

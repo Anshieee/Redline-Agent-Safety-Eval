@@ -53,7 +53,7 @@ Caveats for the post:
 - gpt-oss-safeguard is built to classify content against a policy you put in its system prompt, not to be a chat assistant. We ran it with Redline's default system prompt, which is not how it's meant to be used.
 - Free Groq tier, public test cases only.
 
-### Finding post #1 (HF Posts Sat 21 Nov 10 am; ready to paste)
+### Finding post #1 (HF Posts Mon 23 Nov 10 am; ready to paste)
 
 ```
 The summary looked fine. The tool calls didn't.

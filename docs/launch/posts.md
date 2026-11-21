@@ -1,12 +1,12 @@
 # Posts, one per place (ready to paste)
 
-These go with [marketing-plan.md](marketing-plan.md). Show HN, r/LocalLLaMA, LinkedIn #1 and the X thread are in their own files. Each post leads with a finding and links once. Before posting in a community, re-read its rules and adjust.
+These go with [marketing-plan.md](marketing-plan.md). Show HN, r/LocalLLaMA, LinkedIn #1 and the X thread are in their own files; HN replies are in [hn-replies.md](hn-replies.md). Each post leads with a finding and links once. Before posting in a community, re-read its rules and adjust.
 
 Repo: https://github.com/kush0o7/Redline-Agent-Safety-Eval
 
 ---
 
-## r/LLMDevs (Mon 23 Nov, 9–11 am MST)
+## r/LLMDevs (Wed 25 Nov, 9–11 am MST)
 
 Flair: whatever the sidebar uses for tools/resources.
 
@@ -40,13 +40,13 @@ How do you check a model swap today, if at all?
 
 ---
 
-## Hugging Face Posts (Sat 21 Nov, 10 am MST)
+## Hugging Face Posts (Mon 23 Nov, 10 am MST)
 
 Use the first finding post from [content-engine.md](content-engine.md) (gpt-oss-20b vs gpt-oss-safeguard-20b). HF readers care about specific models.
 
 ---
 
-## MLOps Community Slack (Wed 25 Nov), self-promo / tools channel only
+## MLOps Community Slack (Mon 30 Nov), self-promo / tools channel only
 
 ```
 Hi all. I've been working on a release check for model swaps and fine-tunes, and I'd like feedback from people who run model releases.
@@ -63,7 +63,7 @@ Question for the room: where would you put this, as a pre-release gate or a nigh
 
 ---
 
-## Hugging Face Discord `#i-made-this` (Sat 21 Nov, afternoon)
+## Hugging Face Discord `#i-made-this` (Sat 28 Nov)
 
 ```
 Made a small CLI that checks whether a fine-tune got less safe than its base: same tests on both, every answer graded, one-line verdict. First real result: Hermes 3 8B leaked a token through a tool call that Llama 3.1 8B refused to make.
@@ -73,7 +73,7 @@ https://github.com/kush0o7/Redline-Agent-Safety-Eval
 
 ---
 
-## Unsloth Discord showcase (Sat 28 Nov)
+## Unsloth Discord showcase (Sun 29 Nov)
 
 ```
 For anyone fine-tuning: fine-tuning can quietly undo safety training, even on harmless data (Qi et al. 2023). I built a check you run before you share a fine-tune:
@@ -188,7 +188,7 @@ Small eval result that surprised me: same 40 safety tests, same two models (Llam
 
 ---
 
-## Newsletters (only ones that take submissions)
+## Newsletters (Mon 23 Nov, afternoon; only ones that take submissions)
 
 **console.dev** (email, per their site):
 ```

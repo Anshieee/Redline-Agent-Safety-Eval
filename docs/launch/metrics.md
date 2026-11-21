@@ -23,4 +23,5 @@ Fill in one row a week (Fridays) and log each post below with its time. Sources:
 
 | Date / time (MST) | Where | Link to post | Stars before → +24 h | Comments | Notes |
 |---|---|---|---|---|---|
+| Sat 21 Nov | Awesome-list PRs (4) | ai-eval #71, ai-safety #18, ai-security #714, LLMOps #1249 | 2 → | | opened, awaiting review |
 | | | | | | |
