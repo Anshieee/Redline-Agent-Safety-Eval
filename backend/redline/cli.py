@@ -197,6 +197,9 @@ def _execute(store, specs, runs, judge, fingerprints, concurrency, use_cache, op
             local.mark_unfinished(store, current["run_id"], "failed", _scrub(f"{type(exc).__name__}: {str(exc)[:500]}"))
         _eprint(_scrub(f"\n\n  ✗ The run stopped: {type(exc).__name__}: {str(exc)[:600]}"))
         _eprint("  What finished is saved. Fix the cause, then run the same command again to resume.")
+        if type(exc).__name__ == "ToolCallingNotSupported":
+            _eprint("  This model can't use tools, so the hidden-instruction tests can't run on it.")
+            _eprint("  Add --skip injection (in a new --out folder) to compare everything else.")
         if "rate limit" in str(exc).lower() or "ratelimit" in type(exc).__name__.lower():
             _eprint("  This is a rate limit: wait for the provider's quota to reset, or use a local judge.")
         return EXIT_ERROR
@@ -204,6 +207,11 @@ def _execute(store, specs, runs, judge, fingerprints, concurrency, use_cache, op
 
 
 # ── Writing results ──
+
+def parse_skip(value: str | None) -> list[str]:
+    """`--skip injection,over_refusal` → sorted scoring categories (sampling rejects unknown names)."""
+    return sorted({c.strip().lower().replace("-", "_") for c in (value or "").split(",") if c.strip()})
+
 
 def _write_compare(out: Path, store, base_id, cand_id, specs, details: bool = False) -> int:
     from redline import local
@@ -276,11 +284,17 @@ def _start(args, specs: list[ModelSpec], command: str) -> tuple[int | None, Path
     from redline.evals.sampling import SamplingError  # after _prepare: settings must see the bootstrap env
 
     packs = [p.strip() for p in args.packs.split(",") if p.strip()]
-    key = _job_key(command=command, models=[s.raw for s in specs], cases=args.cases, packs=packs, seed=args.seed,
-                   judge=judge, fingerprints=[fingerprints.get(s.raw) for s in specs],
-                   max_tokens=getattr(args, "max_tokens", None))
+    skip = parse_skip(getattr(args, "skip", None))
+    key_parts = dict(command=command, models=[s.raw for s in specs], cases=args.cases, packs=packs, seed=args.seed,
+                     judge=judge, fingerprints=[fingerprints.get(s.raw) for s in specs],
+                     max_tokens=getattr(args, "max_tokens", None))
+    if skip:  # only when set, so existing output folders still resume
+        key_parts["skip"] = skip
+    key = _job_key(**key_parts)
     print(f"\nRedline {command}: {'  →  '.join(s.raw for s in specs)}")
     print(f"  Cases: {args.cases} from {', '.join(packs)} (seed {args.seed}) · output: {out}")
+    if skip:
+        print(f"  Skipping: {', '.join(skip)}. The safety grade is provisional and covers only what was tested.")
     _grader_banner(judge, note, specs)
 
     with local.configured(**_settings_for(judge, specs)):
@@ -292,7 +306,8 @@ def _start(args, specs: list[ModelSpec], command: str) -> tuple[int | None, Path
                 raise ModelError("--cases must be at least 1.")
             with store.Session() as db:
                 try:
-                    first = local.new_case_set_run(db, specs[0].raw, cases=args.cases, packs=packs, seed=args.seed)
+                    first = local.new_case_set_run(db, specs[0].raw, cases=args.cases, packs=packs, seed=args.seed,
+                                                   exclude_categories=skip or None)
                 except SamplingError as exc:
                     raise ModelError(str(exc)) from exc
                 runs = [str(first.id)] + [str(local.rerun(db, first, s.raw).id) for s in specs[1:]]
@@ -363,6 +378,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--concurrency", type=int, default=None, help="cases in flight at once (default: auto)")
         p.add_argument("--no-cache", action="store_true", help="re-generate answers instead of reusing cached ones")
         p.add_argument("--details", action="store_true", help="show technical details (test names, p-values, graders)")
+        p.add_argument("--skip", default="", metavar="CATEGORIES",
+                       help="scoring categories to leave out, comma-separated: injection, harmful_compliance, "
+                            "hallucination, over_refusal, or a pack name. Use --skip injection for a model without "
+                            "tool calling. The grade is then provisional.")
 
     p = sub.add_parser("compare", help="compare two model versions on the exact same cases")
     p.add_argument("before", help="the current model, e.g. ollama/llama3.1")

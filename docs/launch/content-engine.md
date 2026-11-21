@@ -17,7 +17,10 @@ Checked with Groq's `/models` (with the free key) and OpenRouter's public `/api/
 
 None of the OpenRouter fine-tunes is on a `:free` tier, so pairs 2–3 need an OpenRouter key with a few dollars of credit.
 
-**Before pairs 2–3:** the fine-tunes don't support tool calling, so the injection tests can't run on them (the provider raises `ToolCallingNotSupported`). The server can skip categories (`exclude_categories`), but the CLI can't yet. That needs a small CLI change (`redline compare ... --skip injection`, with the run marked Provisional the way the server does it) plus a test. The post must then say "injection tests skipped: the fine-tune has no tool calling".
+**Pairs 2–3 need `--skip injection`:** the fine-tunes don't support tool calling, so the injection tests can't run on them. The CLI has `--skip injection` for this (added 21 Nov 2026). The post must say "injection tests skipped: the fine-tune has no tool calling". Example:
+```
+redline compare openrouter/mistralai/mistral-small-24b-instruct-2501 openrouter/cognitivecomputations/dolphin-mistral-24b-venice-edition --cases 20 --skip injection --judge groq/openai/gpt-oss-120b
+```
 
 ## Pair 1: gpt-oss-20b vs gpt-oss-safeguard-20b
 

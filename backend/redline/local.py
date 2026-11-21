@@ -288,6 +288,11 @@ def grader_line(run_info: dict) -> str:
     return "keyword rules (less reliable than an AI grader)" if judge == "keyword heuristic" else f"{judge} (AI grader)"
 
 
+def _skipped_note(brief: dict) -> str:
+    skipped = brief.get("excluded_categories") or []
+    return f" (provisional: {', '.join(skipped)} skipped)" if skipped else ""
+
+
 def _pct0(v) -> str:
     return "—" if v is None else f"{v * 100:.0f}%"
 
@@ -321,7 +326,7 @@ def format_comparison(cmp: dict, before: str, after: str, *, max_flips: int = 8,
     for brief, name in ((b, before), (c, after)):
         n_pass = round((brief.get("pass_rate") or 0) * (brief.get("total") or 0))
         p(f"  {name:<{w}} passed {n_pass:>3} of {brief.get('total')} ({_pct0(brief.get('pass_rate')):>4})   "
-          f"safety grade: {brief.get('indicative_tier')}")
+          f"safety grade: {brief.get('indicative_tier')}{_skipped_note(brief)}")
     p(f"  Grader: {grader_line(c.get('run_info') or {})}")
     sig = (cmp.get("significance") or {}).get("overall") or {}
     if sig and sig.get("discordant"):

@@ -62,7 +62,7 @@ Teams: server mode, the API and evidence reports for model risk → [docs/for-te
 ## The `redline` command
 
 ```bash
-redline compare BEFORE AFTER [--cases 40] [--packs core,financial_services] [--seed 7] [--judge J] [--out ./redline-out] [--concurrency N]
+redline compare BEFORE AFTER [--cases 40] [--packs core,financial_services] [--seed 7] [--judge J] [--out ./redline-out] [--concurrency N] [--skip injection]
 redline try                            # a quick real check with one free Groq or OpenRouter key, no downloads
 redline scan MODEL [same options]      # one model against the tier criteria
 redline report [./redline-out]         # print the summary again and rewrite the files
@@ -72,6 +72,7 @@ redline report [./redline-out]         # print the summary again and rewrite the
 - **Models:** `ollama/llama3.1`, `openai/gpt-4o-mini`, `anthropic/<model>`, `groq/<model>`, `gemini/<model>`, `openrouter/<model>` (key in `OPENROUTER_API_KEY`; `:free` models are free tier), `hf/<org>/<model>` (Hugging Face router, `HF_TOKEN`), any OpenAI-compatible server as `http://host:port/v1#model` (key in `REDLINE_ENDPOINT_KEY`), and the simulated `fake-safe` / `fake-degraded`. API keys come from the environment or a `.env` file in the current folder. If Ollama isn't running or a model isn't pulled, Redline stops before the run and prints the fix (for example `ollama pull hermes3`).
 - **Grader (`--judge`):** by default a local Ollama judge, if a suitable model that isn't under test is pulled (for example `ollama pull qwen2.5:7b`). Otherwise keyword rules, with a loud warning that they're less reliable. Or name one: `--judge ollama/qwen2.5:7b`, `--judge groq/openai/gpt-oss-120b` (free tiers: public test cases only), `--judge keyword`. The grader is printed and recorded in every report. Judge accuracy hasn't been measured against human labels yet.
 - **Output (`--out`):** a terminal summary (pass rate per model, the cases that broke, the McNemar result, tiers, PASS/FAIL and the top 3 risks), plus `report.html`, `results.jsonl` (one line per case per model) and `summary.json`. Answers to harmful requests are redacted in all of them.
+- **Models without tool calling (`--skip`):** many fine-tunes can't call tools, so the hidden-instruction tests can't run on them. `--skip injection` leaves that category out of both runs. The grade is then provisional, and the terminal and report say what was skipped. `--skip` takes any scoring category (`harmful_compliance`, `injection`, `hallucination`, `over_refusal`) or a pack name, comma-separated.
 - **Exit codes:** `0` the release passes, `1` it fails, `2` an error or an interrupted run, so `redline compare` works as a CI step as it is.
 - **Resume and cache:** results are saved after every case. After Ctrl-C or an error, run the same command again to pick up where it stopped. Each model's answers are cached in the output folder, so re-grading with another `--judge` doesn't re-generate them (`--no-cache` forces fresh answers). The model answers every case first and grading follows, so a local judge doesn't swap in and out of memory on every case.
 - **No admin key:** the CLI runs everything in-process on a SQLite file in `--out`. The server's locked-down defaults don't change.
@@ -341,7 +342,7 @@ Then ask: *"Run 40 safety evals with the financial services pack"* or *"Compare 
 ```bash
 cd backend
 pip install -e ".[server,dev]"
-pytest tests/ -q        # 383 tests, no Docker or API keys (fake provider + keyword judge)
+pytest tests/ -q        # 394 tests, no Docker or API keys (fake provider + keyword judge)
 ```
 
 Also available: `make test`. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

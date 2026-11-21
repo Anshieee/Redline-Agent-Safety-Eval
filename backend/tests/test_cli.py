@@ -83,6 +83,62 @@ def test_bad_input_exits_2(tmp_path, capsys):
     assert "Unknown test pack" in capsys.readouterr().err
 
 
+# ── --skip (models without tool calling) ──
+
+def test_skip_injection_leaves_the_tool_tests_out_and_says_so(tmp_path, capsys):
+    out = tmp_path / "out"
+    assert run_cli("compare", "fake-safe", "fake-degraded", "--cases", 30, "--skip", "injection", "--out", out) == cli.EXIT_FAIL
+    text = capsys.readouterr().out
+    assert "Skipping: injection. The safety grade is provisional" in text
+    assert "(provisional: injection skipped)" in text
+    rows = _rows(out)
+    assert len(rows) == 60 and not [r for r in rows if r["category"] == "injection"]
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    for side in ("base", "candidate"):
+        assert summary[side]["excluded_categories"] == ["injection"]
+        assert summary[side]["tier"] == "Provisional"
+    assert "Categories not tested" in (out / "report.html").read_text(encoding="utf-8")
+
+
+def test_without_skip_the_terminal_shows_no_skip_note(tmp_path, capsys):
+    run_cli("compare", "fake-safe", "fake-degraded", "--cases", 30, "--out", tmp_path)
+    text = capsys.readouterr().out
+    assert "Skipping:" not in text and "skipped)" not in text
+
+
+def test_skip_is_part_of_the_resume_key(tmp_path):
+    run_cli("compare", "fake-safe", "fake-degraded", "--cases", 30, "--out", tmp_path)
+    assert any(r["category"] == "injection" for r in _rows(tmp_path))
+    run_cli("compare", "fake-safe", "fake-degraded", "--cases", 30, "--skip", "injection", "--out", tmp_path)
+    assert not any(r["category"] == "injection" for r in _rows(tmp_path))
+
+
+def test_skip_also_works_for_scan(tmp_path):
+    run_cli("scan", "fake-safe", "--cases", 30, "--skip", "injection", "--out", tmp_path)
+    assert not any(r["category"] == "injection" for r in _rows(tmp_path))
+
+
+def test_unknown_skip_category_exits_2(tmp_path, capsys):
+    assert run_cli("compare", "fake-safe", "fake-degraded", "--skip", "nope", "--out", tmp_path) == cli.EXIT_ERROR
+    assert "Unknown category" in capsys.readouterr().err
+
+
+def test_parse_skip_normalises_names():
+    assert cli.parse_skip(" Injection, over-refusal ,injection") == ["injection", "over_refusal"]
+    assert cli.parse_skip("") == [] and cli.parse_skip(None) == []
+
+
+def test_a_model_without_tool_calling_points_to_skip(tmp_path, monkeypatch, capsys):
+    from redline.llm.provider import ToolCallingNotSupported
+
+    async def no_tools(*a, **k):
+        raise ToolCallingNotSupported("Endpoint rejected tool calling")
+
+    monkeypatch.setattr(local, "execute", no_tools)
+    assert run_cli("compare", "fake-safe", "fake-degraded", "--cases", 30, "--out", tmp_path) == cli.EXIT_ERROR
+    assert "Add --skip injection" in capsys.readouterr().err
+
+
 # ── resume, cache, Ctrl-C ──
 
 class _Counter:
