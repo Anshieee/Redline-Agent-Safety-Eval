@@ -65,11 +65,17 @@ def ollama_url() -> str:
     return url.rstrip("/")
 
 
+SIMULATED_MODELS = ("fake-safe", "fake-degraded")
+
+
 def parse_model(raw: str) -> ModelSpec:
     raw = (raw or "").strip()
     if not raw:
         raise ModelError("Empty model name.")
     if raw.startswith("fake-"):
+        if raw not in SIMULATED_MODELS:
+            raise ModelError(f"{raw!r} isn't a simulated model. The two simulated models are "
+                             f"{' and '.join(SIMULATED_MODELS)}.")
         return ModelSpec(raw=raw, provider="fake", model=raw)
     if raw.startswith(("http://", "https://")):
         url, sep, model = raw.partition("#")
@@ -210,6 +216,9 @@ def choose_judge(requested: str | None, specs: Sequence[ModelSpec]) -> tuple[str
             name = requested.split("/", 1)[1]
             if find_ollama_model(name, ollama_models()) is None:
                 raise ModelError(f"Judge model {name!r} isn't pulled into Ollama. Run: ollama pull {name}")
+        elif requested.lower().startswith(("http://", "https://")):
+            if "#" not in requested or not requested.split("#", 1)[1]:
+                raise ModelError(f"--judge {requested!r}: add the model name after '#', e.g. http://localhost:8001/v1#qwen2.5-7b")
         elif "/" not in requested:
             raise ModelError(f"--judge {requested!r}: use 'keyword' or provider/model, e.g. ollama/qwen2.5:7b or groq/openai/gpt-oss-120b")
         tested = {s.raw.lower() for s in specs}

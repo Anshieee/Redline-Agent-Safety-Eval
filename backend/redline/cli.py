@@ -35,7 +35,7 @@ def _eprint(*args) -> None:
 # ── Progress ──
 
 class Progress:
-    """A one-line progress bar on stderr (plain lines every ~10% when not a terminal)."""
+    """A one-line progress bar on stderr (plain lines at 0/25/50/75/100% when not a terminal, so CI logs stay short)."""
 
     def __init__(self, label: str, total: int) -> None:
         self.label, self.total = label, total
@@ -56,7 +56,7 @@ class Progress:
                 sys.stderr.write("\n")
             sys.stderr.flush()
         else:
-            step = int(frac * 10)
+            step = int(frac * 4)
             if step != self.last_step:
                 self.last_step = step
                 _eprint(f"  {self.label}: {done}/{total}{extra}")

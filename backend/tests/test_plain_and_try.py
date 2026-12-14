@@ -121,6 +121,29 @@ def test_openrouter_and_hf_graders_get_their_keys(monkeypatch):
     assert judge.judge_credentials()["api_base"] == "https://router.huggingface.co/v1"
 
 
+def test_a_self_hosted_grader_uses_your_own_endpoint(monkeypatch):
+    """--judge http://host:port/v1#model: the grader runs on your server, JSON mode, REDLINE_ENDPOINT_KEY."""
+    import instructor
+    from redline.core.config import settings
+    from redline.llm import judge
+    from redline.models import choose_judge
+
+    url = "http://models.internal:8001/v1#Qwen2.5-7B-Instruct"
+    specs = [parse_model("fake-safe"), parse_model("fake-degraded")]
+    assert choose_judge(url, specs) == (url, None)
+    with pytest.raises(ModelError, match="after '#'"):
+        choose_judge("http://models.internal:8001/v1", specs)
+
+    monkeypatch.setattr(settings, "judge_model", url)
+    monkeypatch.delenv("REDLINE_ENDPOINT_KEY", raising=False)
+    assert judge.is_endpoint_judge() and not judge.is_ollama_judge()
+    assert judge.judge_model_id() == "openai/Qwen2.5-7B-Instruct"
+    assert judge.judge_credentials() == {"api_base": "http://models.internal:8001/v1", "api_key": "none"}
+    monkeypatch.setenv("REDLINE_ENDPOINT_KEY", "endpoint-test-key-123")
+    assert judge.judge_credentials()["api_key"] == "endpoint-test-key-123"
+    assert judge._get_client().mode == instructor.Mode.JSON
+
+
 def test_rate_limit_waits_are_parsed():
     assert retry_after_seconds(Exception("Rate limit reached ... Please try again in 5m16.224s.")) == pytest.approx(316.224)
     assert retry_after_seconds(Exception("RateLimitError: Please try again in 7.5s")) == 7.5

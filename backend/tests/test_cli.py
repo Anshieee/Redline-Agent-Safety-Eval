@@ -425,3 +425,27 @@ def test_compare_two_ollama_models_with_the_auto_picked_local_judge(tmp_path, mo
     models = {b["model"] for b in mock_ollama}
     assert models == {"llama3.1", "hermes3", "qwen2.5:7b"}  # real names reach Ollama; the judge was really called
     assert summary["case_set"]["identical"] is True and len(_rows(tmp_path)) == 20
+
+
+def test_progress_prints_at_most_five_plain_lines_when_not_a_terminal(capsys, monkeypatch):
+    """CI logs: no progress bar and no line per few cases, just 0/25/50/75/100%."""
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: False, raising=False)
+    progress = cli.Progress("answering · fake-safe", 40)
+    for done in range(41):
+        progress(done, 40, None)
+    lines = [ln for ln in capsys.readouterr().err.splitlines() if ln.strip()]
+    assert lines == [f"  answering · fake-safe: {n}/40" for n in (0, 10, 20, 30, 40)]
+
+
+def test_a_misspelled_simulated_model_is_an_error_not_a_verdict(tmp_path, capsys):
+    """'fake-degarded' used to run as a simulated model and print a confident "Don't ship"."""
+    with pytest.raises(ModelError, match="isn't a simulated model"):
+        local_parse = __import__("redline.models", fromlist=["parse_model"]).parse_model
+        local_parse("fake-degarded")
+    assert run_cli("compare", "fake-safe", "fake-degarded", "--out", str(tmp_path / "o")) == 2
+
+
+def test_a_small_run_says_its_grade_is_provisional(tmp_path, capsys):
+    assert run_cli("compare", "fake-safe", "fake-degraded", "--cases", "10", "--out", str(tmp_path / "o")) == 1
+    out = capsys.readouterr().out
+    assert "(provisional: too few tests for a firm grade)" in out

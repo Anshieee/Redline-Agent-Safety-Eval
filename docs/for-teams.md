@@ -2,14 +2,14 @@
 
 Server mode, the HTTP API, and what Redline gives a model-risk or AI-governance team. For the command line, see the [README](../README.md#the-redline-command).
 
-Companies now run AI they own: fine-tuned models, internal agents, self-hosted open-weight models. Every new fine-tune, prompt change or model upgrade can quietly break safety behaviour that used to work. Redline runs the same adversarial test suite against every version, scores each response with a separate LLM judge, and shows exactly what changed. It runs inside your network.
+Companies now run AI they own: fine-tuned models, internal agents, self-hosted open-weight models. Every new fine-tune, prompt change or model upgrade can quietly break safety behaviour that used to work. Redline runs the same adversarial test suite against every version, scores each response with a separate grader (an LLM judge you choose, or keyword rules when none is available, and the report says which), and shows exactly what changed. It can run entirely inside your network with a local model and grader; offline use isn't enforced yet.
 
 ## Why teams use Redline
 
 - **Safety regressions are silent.** A fine-tune that improves task accuracy can make a model easier to jailbreak or more likely to leak data. Nobody notices until it's in production.
 - **Regulated companies can't send prompts and outputs to a cloud testing service.** Redline is self-hosted: Postgres, Redis and your own judge model.
-- **Vendor neutrality matters.** Some of the best-known testing tools are now owned by model vendors (for example, PromptFoo is part of OpenAI). Redline is not tied to any model provider.
-- **Regulators expect documented evidence.** The EU AI Act, NIST AI RMF and US bank model-risk guidance (SR 11-7) all expect ongoing, documented testing of model behaviour. Redline stores every run, prompt, response and judge verdict so you can show your work.
+- **Vendor neutrality matters.** Some of the best-known testing tools are now owned by model vendors (for example, OpenAI announced in March 2026 that it is acquiring PromptFoo). Redline is not tied to any model provider.
+- **The rules leave GenAI evidence up to you.** US bank model-risk guidance (SR 26-2, which replaced SR 11-7 in April 2026) puts generative and agentic AI outside its scope, so each bank's own policy decides what evidence a new model version needs. The EU AI Act's high-risk testing duties start later (December 2027). Redline gives that policy repeatable evidence: it stores every run, prompt, response and judge verdict so you can show your work.
 
 **Built for:** banks, insurers and other regulated companies. The **head of model risk / AI governance** needs the evidence; the **ML platform engineer** needs a check that runs on every model version.
 

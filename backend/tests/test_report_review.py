@@ -290,7 +290,7 @@ def test_report_groups_regressions_and_uses_plain_labels(client):
     cats = {d["category"] for d in regs}
     reg_section = html.split("Regressions (pass → fail), by category")[1].split("Improvements (fail → pass)")[0]
     assert reg_section.count("<details class='group' open>") == len(cats)
-    assert reg_section.count("<details class='case'>") == n
+    assert reg_section.count("<details class='case reg'>") == n  # each marked with a red change bar
     for cat in cats:
         k = sum(1 for d in regs if d["category"] == cat)
         assert f"<strong>{cat}</strong> — {k} regression{'' if k == 1 else 's'}" in reg_section

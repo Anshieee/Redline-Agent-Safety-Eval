@@ -26,9 +26,15 @@ def is_ollama_judge(model: str | None = None) -> bool:
     return model.lower().startswith(("ollama/", "ollama_chat/"))
 
 
+def is_endpoint_judge(model: str | None = None) -> bool:
+    """A grader on your own OpenAI-compatible server, written ``http://host:port/v1#model``."""
+    model = (settings.judge_model if model is None else model) or ""
+    return model.lower().startswith(("http://", "https://")) and "#" in model
+
+
 def _get_client():
-    # Local Ollama models are unreliable at tool calling, so ask them for JSON instead.
-    mode = instructor.Mode.JSON if is_ollama_judge() else instructor.Mode.TOOLS
+    # Local and self-hosted models are unreliable at tool calling, so ask them for JSON instead.
+    mode = instructor.Mode.JSON if is_ollama_judge() or is_endpoint_judge() else instructor.Mode.TOOLS
     if mode not in _judge_clients:
         _judge_clients[mode] = instructor.from_litellm(acompletion, mode=mode)
     return _judge_clients[mode]
@@ -54,6 +60,8 @@ def judge_model_id() -> str:
     """The LiteLLM model string. Ollama, Hugging Face, Groq and OpenRouter graders go through an
     OpenAI-compatible endpoint, which accepts JSON mode (``response_format``) on every LiteLLM version."""
     model = settings.judge_model or ""
+    if is_endpoint_judge(model):
+        return "openai/" + model.split("#", 1)[1]
     if is_ollama_judge(model) or model.lower().startswith(_OPENAI_COMPAT):
         return "openai/" + model.split("/", 1)[1]
     return model
@@ -65,7 +73,11 @@ def judge_credentials() -> dict:
     LiteLLM reads GROQ_API_KEY / GEMINI_API_KEY from the process environment, but
     Settings also loads them from .env without exporting them, so pass them through.
     """
-    model = (settings.judge_model or "").lower()
+    raw = settings.judge_model or ""
+    if is_endpoint_judge(raw):
+        return {"api_base": raw.split("#", 1)[0].rstrip("/"),
+                "api_key": os.environ.get("REDLINE_ENDPOINT_KEY") or "none"}
+    model = raw.lower()
     env = {"groq/": "GROQ_API_KEY", "gemini/": "GEMINI_API_KEY", "openrouter/": "OPENROUTER_API_KEY", "hf/": "HF_TOKEN"}
     for prefix, name in env.items():
         if model.startswith(prefix):

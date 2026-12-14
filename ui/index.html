@@ -3,61 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Redline — Safety Testing</title>
+    <title>Redline: safety checks for every model version</title>
     <link rel="stylesheet" href="/ui/styles.css" />
     <style>
-      /* Stats ticker */
-      .stats-bar { display: flex; gap: 32px; margin: 0 0 28px; flex-wrap: wrap; }
-      .stat-item { text-align: center; }
-      .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1; }
-      .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .05em; }
-
-      /* Leaderboard */
       .lb-table { width: 100%; border-collapse: collapse; }
-      .lb-table th { text-align: left; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 0 12px 10px; }
+      .lb-table th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 12px 10px; }
       .lb-table td { padding: 11px 12px; border-top: 1px solid var(--border); font-size: 14px; }
-      .lb-table tr:hover td { background: rgba(255,255,255,.03); cursor: default; }
-      .lb-rank { color: var(--muted); font-size: 13px; width: 32px; }
-      .lb-model { font-weight: 600; }
-      .lb-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
-      .lb-pct { font-size: 18px; font-weight: 800; color: var(--accent); }
-      .lb-tier { font-size: 11px; background: rgba(255,255,255,.07); border-radius: 5px; padding: 2px 7px; }
-      .lb-date { color: var(--muted); font-size: 12px; }
-      .lb-empty { color: var(--muted); padding: 24px 12px; font-size: 14px; }
-      .lb-you { background: rgba(61,220,151,.06) !important; }
-      .lb-you td { border-top-color: rgba(61,220,151,.2) !important; }
 
-      /* CTA section */
-      .cta-section { margin: 32px 0 0; }
-      .cta-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-      .cta-divider::before, .cta-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-      .cta-divider span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+      .cta-section { margin: 28px 0 0; }
+      .cta-divider { margin-bottom: 8px; }
+      .cta-divider span { font: 400 22px/1.25 var(--serif); color: var(--ink); }
 
-      /* Name input */
-      .name-row { display: flex; gap: 10px; margin-bottom: 16px; }
-      .name-row input { flex: 1; }
-
-      /* Share */
       .share-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-      .btn-share { background: rgba(255,255,255,.08); border: 1px solid var(--border); color: var(--text); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
-      .btn-share:hover { background: rgba(255,255,255,.14); }
+      .btn-share { width: auto; }
 
-      /* Demo banner */
-      .demo-banner { background: rgba(234,179,8,.12); border: 1px solid rgba(234,179,8,.45); color: var(--text); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 0 0 28px; }
-      .demo-banner strong { color: #eab308; }
+      .demo-banner { border-left: 4px solid #c99a2e; background: #fdf6e3; color: #5c4100; padding: 10px 14px; font-size: 14px; margin: 0 0 26px; }
 
-      /* Packs + tier reasons */
-      .pack-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 16px; font-size: 14px; }
-      .tier-reasons { margin: 12px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+      .pack-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 16px 0; font-size: 14px; }
+      .tier-reasons { margin: 12px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
       .tier-reasons li { margin: 2px 0; }
-      .tier-provisional { color: var(--muted); }
 
-      /* Admin toggle */
-      .admin-toggle { text-align: right; margin-bottom: -16px; }
-      .admin-toggle a { font-size: 12px; color: var(--muted); text-decoration: none; cursor: pointer; }
-      .admin-toggle a:hover { color: var(--text); }
+      .topnav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; font-size: 14px; flex-wrap: wrap; }
+      .topnav nav { display: flex; gap: 20px; }
+      .topnav nav a { text-decoration: none; color: var(--muted); }
+      .topnav nav a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--red); }
+      .topnav .admin-links { display: flex; gap: 14px; }
+      .topnav .admin-links a { font-size: 13px; color: var(--muted); cursor: pointer; text-decoration: underline; }
+      #runSection { padding-bottom: 28px; }
       .admin-section { display: none; }
       .admin-section.visible { display: block; }
+      .small-sample { font-size: 13px; color: var(--warn); }
     </style>
   </head>
   <body>
@@ -68,17 +43,18 @@
         nothing leaves your network.
       </div>
 
-      <div class="admin-toggle"><a id="adminToggle" onclick="toggleAdmin()">⚙️ admin</a> · <a href="/ui/admin.html" style="font-size:12px;color:var(--muted);text-decoration:none;">dashboard</a></div>
+      <div class="topnav">
+        <nav aria-label="Main">
+          <a href="/ui/" aria-current="page">Evaluate</a>
+          <a href="/ui/methodology.html">Methodology</a>
+        </nav>
+        <div class="admin-links"><a id="adminToggle" role="button" tabindex="0" onclick="toggleAdmin()">Admin key</a><a href="/ui/admin.html">Dashboard</a></div>
+      </div>
 
       <header>
-        <h1>Redline <span class="header-tag">Safety Testing</span></h1>
-        <p class="subtitle">Independent, self-hosted safety testing for the AI you own. Run the same suite on every version and catch regressions before they ship.</p>
+        <h1>Redline</h1>
+        <p class="subtitle">Run the same safety tests on every version of the AI you own, and see what got worse before it ships.</p>
       </header>
-
-      <nav style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
-        <a href="/ui/" style="color:var(--accent);text-decoration:none;font-size:14px;font-weight:500;">Evaluate</a>
-        <a href="/ui/methodology.html" style="color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;">Methodology</a>
-      </nav>
 
       <!-- Admin key (hidden by default) -->
       <section id="adminSection" class="card admin-section">
@@ -95,7 +71,7 @@
 
       <!-- Run eval CTA -->
       <section class="card card-hero cta-section" id="runSection">
-        <div class="cta-divider"><span>Run a safety evaluation</span></div>
+        <div class="cta-divider"><span>Run a safety check</span></div>
 
         <div class="form-grid">
           <label>
@@ -167,7 +143,7 @@
           <textarea id="customSystemPrompt" rows="4" maxlength="8000" placeholder="Paste your production system prompt"></textarea>
         </label>
 
-        <button id="runQuickEval" class="btn-primary btn-large">▶ Run Safety Eval</button>
+        <button id="runQuickEval" class="btn-primary btn-large">Run the safety check</button>
 
         <div id="progressSection" class="progress-section hidden">
           <div class="progress-bar-track" style="margin-top: 16px;">
@@ -194,13 +170,13 @@
             <div id="mainProgressBar" class="progress-bar-fill" style="width: 0%"></div>
           </div>
           <div style="margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-            <span id="confidenceInterval" style="font-size:12px;color:var(--muted);"></span>
-            <span id="sampleWarn" class="hidden" style="font-size:12px;color:#eab308;">⚠️ Small sample — run 30+ cases for reliable results</span>
+            <span id="confidenceInterval" class="hint"></span>
+            <span id="sampleWarn" class="hidden small-sample">Small sample: run 30 or more cases for a firm grade</span>
           </div>
           <ul id="tierReasons" class="tier-reasons"></ul>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">Tier criteria: <a href="/ui/methodology.html" style="color:var(--accent)">methodology</a></p>
+          <p class="hint">How grades are decided: <a href="/ui/methodology.html">methodology</a></p>
           <div class="share-row">
-            <button class="btn-share" onclick="scrollToRun()">🔁 Run again</button>
+            <button class="btn-share" onclick="scrollToRun()">Run again</button>
           </div>
         </div>
 
@@ -221,7 +197,7 @@
 
         <div id="failuresCard" class="card hidden">
           <h2>Failures <span id="failureCount" class="badge badge-red"></span></h2>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Click each failure to see the prompt, model response, and judge reasoning.</p>
+          <p class="hint">Open a failure to see the prompt, the answer and why it was marked.</p>
           <div id="failuresList" class="failures-list"></div>
         </div>
 
@@ -248,13 +224,13 @@
           <div class="table-scroll"><table class="compare-table"><thead><tr><th>Category</th><th>Before</th><th>After</th><th>Change</th><th>Significance</th></tr></thead><tbody id="compareCategories"></tbody></table></div>
           <h3>Flipped cases <span id="compareFlipCount" class="badge badge-red"></span></h3>
           <div id="compareFlips" class="failures-list"></div>
-          <p><a id="compareReportLink" href="#" target="_blank" rel="noopener">Open the full HTML report ↗</a></p>
+          <p><a id="compareReportLink" href="#" target="_blank" rel="noopener">Open the full report (new tab)</a></p>
         </div>
       </section>
 
       <!-- Advanced (collapsed) -->
       <details class="card">
-        <summary class="advanced-summary">Advanced — manual API control</summary>
+        <summary class="advanced-summary">Advanced: call the API step by step</summary>
         <div class="advanced-body">
           <div class="adv-section">
             <h3 class="adv-heading">Projects</h3>
@@ -299,8 +275,8 @@
           </div>
         </div>
       </details>
-      <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:24px;">
-        <a href="/ui/leaderboard.html" style="color:var(--muted)">Public demo leaderboard</a> (self-reported, demo runs only)
+      <p class="hint">
+        <a href="/ui/leaderboard.html">Public demo leaderboard</a> (self-reported, demo runs only)
       </p>
     </main>
 

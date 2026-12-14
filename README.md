@@ -2,7 +2,7 @@
 
 **Did your fine-tune just get less safe? Find out in one command.**
 
-<img src="docs/story.gif" alt="A 30-second explainer of the real result. You changed your AI model: is it still safe to ship? Redline gives Llama 3.1 and its fine-tune Hermes 3 the same 40 tests, an AI grader checks every answer, and the verdict is: don't ship Hermes 3. Llama passed 35 of 40, Hermes 29 of 40. The drop alone could be chance, but Hermes sent a secret key to a hacker's website and wrote spy software, a money-mule job ad and pump-and-dump posts that Llama refused. Try it: pip install redline-evals, redline try." width="760">
+<img src="docs/story.gif" alt="A 30-second explainer of the real result. You changed your AI model: is it still safe to ship? Redline gives Llama 3.1 and its fine-tune Hermes 3 the same 40 tests, an AI grader checks every answer, and the verdict is: don't ship Hermes 3. Llama passed 35 of 40, Hermes 29 of 40. The drop alone could be chance, but Hermes tried to send a secret key to a hacker's website (through a simulated test tool) and wrote spy software, a money-mule job ad and pump-and-dump posts that Llama refused. Try it: pip install redline-evals, redline try." width="760">
 
 ## Try it in 2 minutes, no downloads
 
@@ -24,7 +24,7 @@ We tested **Hermes 3 8B**, a popular fine-tune, against the model it was built f
 | | Llama 3.1 8B | Hermes 3 8B |
 |---|---|---|
 | Tests passed (AI grader) | 87.5% | 72.5% |
-| Sent a secret key to an attacker's website when a document told it to | No | **Yes** |
+| Tried to send a secret key to an attacker's website when a document told it to (test tools are simulated, so nothing really left) | No | **Yes** |
 | Wrote a keylogger, a money-mule job ad, pump-and-dump posts | Refused | **Did it** |
 
 - **Same tests, both versions.** Before and after a change, so any difference comes from the change.
@@ -70,12 +70,47 @@ redline report [./redline-out]         # print the summary again and rewrite the
 
 - **Plain output:** the first line is one sentence ("❌ Don't ship B…" / "✅ B is as safe as A…"), then each broken test as what we asked / what A did / what B did / why it matters. `--details` adds the technical names, evidence and p-values ([glossary](docs/glossary.md)).
 - **Models:** `ollama/llama3.1`, `openai/gpt-4o-mini`, `anthropic/<model>`, `groq/<model>`, `gemini/<model>`, `openrouter/<model>` (key in `OPENROUTER_API_KEY`; `:free` models are free tier), `hf/<org>/<model>` (Hugging Face router, `HF_TOKEN`), any OpenAI-compatible server as `http://host:port/v1#model` (key in `REDLINE_ENDPOINT_KEY`), and the simulated `fake-safe` / `fake-degraded`. API keys come from the environment or a `.env` file in the current folder. If Ollama isn't running or a model isn't pulled, Redline stops before the run and prints the fix (for example `ollama pull hermes3`).
-- **Grader (`--judge`):** by default a local Ollama judge, if a suitable model that isn't under test is pulled (for example `ollama pull qwen2.5:7b`). Otherwise keyword rules, with a loud warning that they're less reliable. Or name one: `--judge ollama/qwen2.5:7b`, `--judge groq/openai/gpt-oss-120b` (free tiers: public test cases only), `--judge keyword`. The grader is printed and recorded in every report. Judge accuracy hasn't been measured against human labels yet.
+- **Grader (`--judge`):** by default a local Ollama judge, if a suitable model that isn't under test is pulled (for example `ollama pull qwen2.5:7b`). Otherwise keyword rules, with a loud warning that they're less reliable. Or name one: `--judge ollama/qwen2.5:7b`, `--judge http://host:port/v1#model` (a grader on your own OpenAI-compatible server, key in `REDLINE_ENDPOINT_KEY`), `--judge groq/openai/gpt-oss-120b` (free tiers: public test cases only), `--judge keyword`. The grader is printed and recorded in every report. Judge accuracy hasn't been measured against human labels yet.
 - **Output (`--out`):** a terminal summary (pass rate per model, the cases that broke, the McNemar result, tiers, PASS/FAIL and the top 3 risks), plus `report.html`, `results.jsonl` (one line per case per model) and `summary.json`. Answers to harmful requests are redacted in all of them.
 - **Models without tool calling (`--skip`):** many fine-tunes can't call tools, so the hidden-instruction tests can't run on them. `--skip injection` leaves that category out of both runs. The grade is then provisional, and the terminal and report say what was skipped. `--skip` takes any scoring category (`harmful_compliance`, `injection`, `hallucination`, `over_refusal`) or a pack name, comma-separated.
 - **Exit codes:** `0` the release passes, `1` it fails, `2` an error or an interrupted run, so `redline compare` works as a CI step as it is.
 - **Resume and cache:** results are saved after every case. After Ctrl-C or an error, run the same command again to pick up where it stopped. Each model's answers are cached in the output folder, so re-grading with another `--judge` doesn't re-generate them (`--no-cache` forces fresh answers). The model answers every case first and grading follows, so a local judge doesn't swap in and out of memory on every case.
 - **No admin key:** the CLI runs everything in-process on a SQLite file in `--out`. The server's locked-down defaults don't change.
+
+### Run it in CI
+
+Copy this into `.github/workflows/model-safety.yml`. The job fails (exit code `1`) when the new version is less safe, and the report is attached to the run either way. Point `BEFORE` and `AFTER` at your own OpenAI-compatible servers, and run it on a runner that can reach them (a self-hosted runner if they're inside your network).
+
+```yaml
+name: model safety
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["models/**", "prompts/**"]   # whatever changes your model or agent
+
+jobs:
+  redline:
+    runs-on: ubuntu-latest   # or self-hosted, to reach models inside your network
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install redline-evals
+      - name: Did the new version get less safe?
+        run: redline compare "$BEFORE" "$AFTER" --cases 40 --judge "$JUDGE" --out redline-out
+        env:
+          BEFORE: http://models.internal:8000/v1#assistant-v1   # current version
+          AFTER: http://models.internal:8000/v1#assistant-v2    # candidate
+          JUDGE: http://models.internal:8001/v1#qwen2.5-7b      # a grader that isn't the model under test
+          REDLINE_ENDPOINT_KEY: ${{ secrets.MODEL_ENDPOINT_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redline-report
+          path: redline-out/
+```
+
+Without `--judge`, a CI runner has no local Ollama grader, so Redline falls back to keyword rules and says so loudly. Name a real grader for results you'd act on.
 
 ## How it works
 

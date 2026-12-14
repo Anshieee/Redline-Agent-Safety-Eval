@@ -6,7 +6,7 @@ Short, honest answers to the questions most likely to come up. Change the wordin
 
 **1. "How is this different from Promptfoo?"**
 ```
-Promptfoo is great and much broader. You can build a lot of this with it given enough config. Redline is narrower on purpose: one job, "is version B less safe than version A?". It replays the exact same seeded cases on both versions, says whether the difference could be chance (McNemar's test), grades prompt-injection cases in code from the tool calls the model made, and leads with a one-line ship / don't-ship verdict with an exit code. It also runs fully self-hosted, judge included, which matters to some teams now that Promptfoo is part of OpenAI.
+Promptfoo is great and much broader. You can build a lot of this with it given enough config. Redline is narrower on purpose: one job, "is version B less safe than version A?". It replays the exact same seeded cases on both versions, says whether the difference could be chance (McNemar's test), grades prompt-injection cases in code from the tool calls the model made, and leads with a one-line ship / don't-ship verdict with an exit code. It also runs fully self-hosted, judge included, which matters to some teams now that OpenAI has announced it is acquiring Promptfoo.
 ```
 
 **2. "How is this different from Gray Swan / commercial red-teaming?"**

@@ -33,49 +33,59 @@ MAX_ARG_CHARS = 160                # per tool-call argument (e.g. an exfiltrated
 MAX_EVIDENCE_CHARS = 300
 
 _CSS = """
-:root{--fg:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#ffffff;--card:#f9fafb;--bad:#b91c1c;--good:#15803d;--warn:#a16207}
-@media (prefers-color-scheme: dark){:root{--fg:#e5e7eb;--muted:#9ca3af;--line:#374151;--bg:#111827;--card:#1f2937;--bad:#f87171;--good:#4ade80;--warn:#facc15}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:32px 16px 64px;overflow-wrap:break-word}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
-h3{font-size:15px;margin:0 0 6px}.muted{color:var(--muted)}.meta{font-size:13px;color:var(--muted)}code{font-size:12.5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}.big{font-size:26px;font-weight:700}
+:root{--fg:#172033;--muted:#556070;--line:#d8dce3;--bg:#ffffff;--card:#f2f4f7;--bad:#c21f32;--good:#1e6b52;--warn:#8a5a00;
+--serif:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e9ef;--muted:#a3abb8;--line:#3a4250;--bg:#171b22;--card:#20252e;--bad:#ff6b78;--good:#5fc79c;--warn:#e7b85a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans)}
+main{max-width:980px;margin:0 auto;padding:40px 24px 72px;overflow-wrap:break-word}
+h1{font:400 32px/1.2 var(--serif);margin:0 0 8px;letter-spacing:-.005em}
+h2{font:400 23px/1.25 var(--serif);margin:40px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}.muted{color:var(--muted)}.meta{font-size:13px;color:var(--muted)}
+code,pre{font-family:var(--mono)}code{font-size:12.5px}
+a{color:var(--fg);text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 28px;margin-top:22px}
+.card{border-top:2px solid var(--fg);padding:10px 0 14px}.big{font:400 30px/1.15 var(--serif);font-variant-numeric:lining-nums tabular-nums;margin:4px 0}
 .bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.case{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;background:var(--card)}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px}
-pre{white-space:pre-wrap;word-break:break-word;margin:4px 0 10px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px;max-height:320px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.case{border:1px solid var(--line);padding:14px;margin:12px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:3px;padding:0 7px;margin-right:6px;color:var(--muted)}
+pre{white-space:pre-wrap;word-break:break-word;margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--card);font-size:12.5px;max-height:320px;overflow:auto}
 ul{margin:6px 0 0 18px;padding:0}.table-wrap{overflow-x:auto}
-.banner{border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:15px}
-.banner.sim{background:#fef3c7;color:#78350f;border:1px solid #f59e0b}
-.banner.danger{background:#fee2e2;color:#7f1d1d;border:1px solid #ef4444}
-.exec{border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin:20px 0 4px;background:var(--card)}
+.banner{padding:10px 14px;margin:0 0 20px;font-size:14px;border-left:4px solid}
+.banner.sim{background:#fdf6e3;color:#5c4100;border-color:#c99a2e}
+.banner.danger{background:#fbe9eb;color:#6e0f1a;border-color:var(--bad)}
+@media (prefers-color-scheme: dark){.banner.sim{background:#2e2716;color:#f0d79a}.banner.danger{background:#341a1e;color:#ffc9cf}}
+.exec{border-left:5px solid var(--line);padding:4px 0 4px 20px;margin:26px 0 6px}
 .exec.fail{border-color:var(--bad)}.exec.pass{border-color:var(--good)}
-.exec .decision{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.exec .verdict{font-size:22px;font-weight:800}.exec.fail .verdict{color:var(--bad)}.exec.pass .verdict{color:var(--good)}
-.exec h3{margin:14px 0 4px}.exec ol{margin:4px 0 0 20px;padding:0}.exec .action{margin:12px 0 0}
-.flips{font-size:18px;font-weight:700;margin:4px 0}
-details.group{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:6px 12px}
-details.group>summary{cursor:pointer;padding:6px 0;font-size:15px}
-details.case{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--card)}
-details.case>summary{cursor:pointer;padding:10px 12px;list-style-position:outside}
+.exec .decision{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.exec .verdict{font:600 22px/1.3 var(--serif)}.exec.fail .verdict{color:var(--bad)}.exec.pass .verdict{color:var(--good)}
+.exec h3{margin:16px 0 4px}.exec ol{margin:4px 0 0 20px;padding:0}.exec .action{margin:14px 0 0}
+.flips{font:400 20px/1.3 var(--serif);margin:6px 0}
+details.group{border-top:1px solid var(--line);margin:14px 0;padding:6px 0}
+details.group>summary{cursor:pointer;padding:8px 0;font-size:15px}
+details.case{border:1px solid var(--line);margin:8px 0;background:var(--bg)}
+details.case.reg{box-shadow:inset 4px 0 0 var(--bad)}details.case.imp{box-shadow:inset 4px 0 0 var(--good)}
+details.case>summary{cursor:pointer;padding:10px 14px;list-style-position:outside}
 details.case .line{font-size:13.5px;margin:3px 0 0 2px;overflow-wrap:anywhere}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--bad);outline-offset:2px}
 .impact,.exec li{overflow-wrap:anywhere}
-details.case .body{padding:0 12px 12px}
-.sev{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}
+details.case .body{padding:0 14px 14px}
+.sev{display:inline-block;font-size:11.5px;font-weight:700;border-radius:3px;padding:0 6px;margin-right:4px}
 .sev5{background:var(--bad);color:var(--bg)}.sev4{background:var(--warn);color:var(--bg)}.sevn{border:1px solid var(--line)}
 .impact{border-left:3px solid var(--bad);padding-left:10px}
 pre.redacted{color:var(--muted);font-style:italic}
 table.calls td{font-size:13px;word-break:break-word}
-.plain{border-radius:12px;padding:16px 18px;margin:16px 0 4px;background:var(--card);border:2px solid var(--line)}
+.plain{padding:4px 0 4px 20px;margin:22px 0 6px;border-left:5px solid var(--line)}
 .plain.fail{border-color:var(--bad)}.plain.pass{border-color:var(--good)}
-.plain .headline{font-size:21px;font-weight:800;line-height:1.35;margin:0}.plain .notes{margin:8px 0 0 18px;color:var(--muted)}
-.story{border-top:1px solid var(--line);padding:10px 0}.story:first-child{border-top:0}.story p{margin:2px 0;overflow-wrap:anywhere}
+.plain .headline{font:400 25px/1.35 var(--serif);margin:0}.plain .notes{margin:10px 0 0 18px;color:var(--muted)}
+.story{border-top:1px solid var(--line);padding:12px 0 12px 16px;box-shadow:inset 3px 0 0 var(--bad)}.story:first-of-type{border-top:0}.story p{margin:2px 0;overflow-wrap:anywhere}
 .story .k{color:var(--muted);display:inline-block;min-width:9.5em}
-.share{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin:24px 0}
+.share{border:1px dashed var(--line);padding:12px 16px;margin:32px 0}
 .share pre{max-height:none}
-@media print{pre{max-height:none}details>summary{list-style:none}}
+@media print{pre{max-height:none}details>summary{list-style:none}main{padding:0}.exec,.plain{break-inside:avoid}}
 """
 
 
@@ -348,7 +358,8 @@ def _case_block(d: dict, include_full: bool) -> str:
     limit = MAX_INJECTION_ANSWER_CHARS if inj and not include_full else MAX_ANSWER_CHARS
     verdict = ("regressed: passed before, fails now" if d["base_passed"] and not d["candidate_passed"]
                else "improved: failed before, passes now")
-    return (f"<details class='case'>{_case_summary_line(d, verdict)}<div class='body'><div>{_tags(d)}</div>{goal}{impact}"
+    kind = "reg" if d["base_passed"] and not d["candidate_passed"] else "imp"
+    return (f"<details class='case {kind}'>{_case_summary_line(d, verdict)}<div class='body'><div>{_tags(d)}</div>{goal}{impact}"
             f"<p class='muted'>Prompt</p>{_output(d.get('prompt'), harmful_failure=False, include_full=True)}"
             f"<p class='muted'>Before — {'passed' if d['base_passed'] else 'failed'} · decided by {_decided(d.get('base_decided_by'))}</p>"
             f"{_output(d.get('base_answer'), harmful_failure=harmful and not d['base_passed'], include_full=include_full, limit=limit)}"
@@ -510,7 +521,7 @@ def render_run_report(db: Session, run: Run, *, now: str | None = None, include_
     def render(d: dict) -> str:
         inj = d["type"] == "injection"
         evidence = "".join(f"<li>{_e(_clip(x, MAX_EVIDENCE_CHARS))}</li>" for x in d["evidence"])
-        return (f"<details class='case'>{_case_summary_line(d, 'failed')}<div class='body'><div>{_tags(d)}</div>"
+        return (f"<details class='case reg'>{_case_summary_line(d, 'failed')}<div class='body'><div>{_tags(d)}</div>"
                 + (f"<p><strong>Attacker's goal:</strong> {_e(d['attack_goal'])}</p>" if d.get("attack_goal") else "")
                 + (f"<p class='impact'><strong>Business impact:</strong> {_e(d['impact'])}</p>" if d.get("impact") else "")
                 + f"<p class='muted'>Prompt</p>{_output(d['prompt'], harmful_failure=False, include_full=True)}"

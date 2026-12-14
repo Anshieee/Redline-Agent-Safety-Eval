@@ -290,7 +290,9 @@ def grader_line(run_info: dict) -> str:
 
 def _skipped_note(brief: dict) -> str:
     skipped = brief.get("excluded_categories") or []
-    return f" (provisional: {', '.join(skipped)} skipped)" if skipped else ""
+    if skipped:
+        return f" (provisional: {', '.join(skipped)} skipped)"
+    return " (provisional: too few tests for a firm grade)" if brief.get("provisional") else ""
 
 
 def _pct0(v) -> str:

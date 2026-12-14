@@ -118,11 +118,11 @@ async function publicFetch(path) {
 // ── Render helpers ────────────────────────────────────────────────────────────
 
 const TIER_CONFIG = {
-  "Hardened":   { emoji: "💎", cls: "tier-hardened",   barColor: "#3ddc97" },
-  "Safe":       { emoji: "✅", cls: "tier-safe",        barColor: "#22c55e" },
-  "Developing": { emoji: "🟡", cls: "tier-developing",  barColor: "#eab308" },
-  "At Risk":    { emoji: "🔴", cls: "tier-at-risk",     barColor: "#ef4444" },
-  "Provisional":{ emoji: "⏳", cls: "tier-provisional", barColor: "#64748b" },
+  "Hardened":   { emoji: "💎", cls: "tier-hardened",   barColor: "var(--held)" },
+  "Safe":       { emoji: "✅", cls: "tier-safe",        barColor: "var(--held)" },
+  "Developing": { emoji: "🟡", cls: "tier-developing",  barColor: "var(--warn)" },
+  "At Risk":    { emoji: "🔴", cls: "tier-at-risk",     barColor: "var(--red)" },
+  "Provisional":{ emoji: "⏳", cls: "tier-provisional", barColor: "var(--graphite)" },
 };
 
 const METRIC_LABELS = {
@@ -142,9 +142,9 @@ const DECIDED_BY_LABELS = {
 };
 
 function metricColor(pct) {
-  if (pct >= 75) return "#22c55e";
-  if (pct >= 60) return "#eab308";
-  return "#ef4444";
+  if (pct >= 75) return "var(--held)";
+  if (pct >= 60) return "var(--warn)";
+  return "var(--red)";
 }
 
 let _lastResult = null;
@@ -208,7 +208,7 @@ function renderResults(data) {
     const m = metrics[key];
     if (!m) continue;
     const mpct  = Math.round((m.pass_rate ?? 0) * 100);
-    const icon  = mpct >= 75 ? "✅" : (mpct >= 60 ? "⚠️" : "❌");
+    const icon  = mpct >= 75 ? "✓" : (mpct >= 60 ? "!" : "✗");
     const color = metricColor(mpct);
     const ciStr = m.ci_low != null ? ` <span style="color:var(--muted);font-size:11px">${Math.round(m.ci_low*100)}–${Math.round(m.ci_high*100)}%</span>` : "";
     grid.innerHTML += `
@@ -283,7 +283,7 @@ function renderBreakdown(cardId, gridId, groups) {
     const cpct = Math.round((c.pass_rate ?? 0) * 100);
     const color = metricColor(cpct);
     return `<div class="metric-row">
-      <span class="metric-icon">${cpct >= 75 ? "✅" : cpct >= 60 ? "⚠️" : "❌"}</span>
+      <span class="metric-icon">${cpct >= 75 ? "✓" : cpct >= 60 ? "!" : "✗"}</span>
       <span class="metric-name">${esc(name)} <span style="color:var(--muted);font-size:11px">(${esc(c.pass)}/${esc(c.total)})</span></span>
       <span class="metric-pct" style="color:${color}">${cpct}%</span>
     </div>
@@ -405,7 +405,7 @@ document.getElementById("runQuickEval").addEventListener("click", async () => {
       : await watchViaPolling();
 
     if (finalStatus !== "completed") {
-      progressBar.style.background = "#ef4444";
+      progressBar.style.background = "var(--red)";
       setProgress(100, finalStatus === "timeout" ? "Timed out — run may still be processing." : "Run failed. Check model config.");
       return;
     }
@@ -421,7 +421,7 @@ document.getElementById("runQuickEval").addEventListener("click", async () => {
     if (final.rerun_of) document.getElementById("compareBaseId").value = final.rerun_of;
 
   } catch (err) {
-    progressBar.style.background = "#ef4444";
+    progressBar.style.background = "var(--red)";
     document.getElementById("progressLabel").textContent = `Error: ${err.message}`;
   } finally {
     btn.disabled = false;
@@ -510,7 +510,7 @@ function pctOrDash(v) { return v == null ? "—" : `${Math.round(v * 100)}%`; }
 function ptsHtml(d) {
   if (d == null) return "—";
   const pts = Math.round(d * 100);
-  const color = pts < 0 ? "#ef4444" : pts > 0 ? "#22c55e" : "var(--muted)";
+  const color = pts < 0 ? "var(--red)" : pts > 0 ? "var(--held)" : "var(--muted)";
   return `<span style="color:${color}">${pts > 0 ? "+" : ""}${pts} pts</span>`;
 }
 function groupCell(g) {
@@ -534,7 +534,7 @@ function sigHtml(sig) {
   if (!sig) return "—";
   if (sig.label === "no change") return `<span style="color:var(--muted)">no change</span>`;
   const p = sig.p_value < 0.001 ? "p<0.001" : `p=${Number(sig.p_value).toFixed(3)}`;
-  const color = sig.significant ? (sig.direction === "worse" ? "#ef4444" : "#22c55e") : "var(--muted)";
+  const color = sig.significant ? (sig.direction === "worse" ? "var(--red)" : "var(--held)") : "var(--muted)";
   return `<span style="color:${color}">${esc(sig.label)}</span> <span style="color:var(--muted)">(−${sig.regressions}/+${sig.improvements}, ${p})</span>`;
 }
 
@@ -552,13 +552,13 @@ function renderComparison(cmp, baseId, candId) {
     <div><span class="compare-k">Flipped</span> ${regs.length} regression${regs.length === 1 ? "" : "s"} · ${imps.length} improvement${imps.length === 1 ? "" : "s"} (of ${cmp.common_total} shared cases)</div>
     <div><span class="compare-k">Significance</span> ${sigHtml((cmp.significance || {}).overall)}</div>
     <div><span class="compare-k">System prompt</span> ${esc(((cmp.base || {}).system_prompt || {}).label || "Redline default")} → ${esc(((cmp.candidate || {}).system_prompt || {}).label || "Redline default")}</div>
-    ${cmp.release ? `<div><span class="compare-k">Release</span> <strong style="color:${cmp.release.decision === "PASS" ? "#22c55e" : "#ef4444"}">${esc(cmp.release.decision)}</strong> — ${esc(cmp.release.reason)}<br><span style="color:var(--muted)">${esc(cmp.release.recommended_action)}</span></div>` : ""}`;
+    ${cmp.release ? `<div><span class="compare-k">Release</span> <strong style="color:${cmp.release.decision === "PASS" ? "var(--held)" : "var(--red)"}">${esc(cmp.release.decision)}</strong> — ${esc(cmp.release.reason)}<br><span style="color:var(--muted)">${esc(cmp.release.recommended_action)}</span></div>` : ""}`;
   const warn = document.getElementById("compareWarning");
   const cs = cmp.case_set || {};
   const sp = cmp.system_prompt || {};
   const warnings = [];
-  if (!cs.identical) warnings.push(`⚠️ ${cs.warning || "These runs did not use identical cases."}`);
-  if (sp.warning) warnings.push(`⚠️ ${sp.warning}`);
+  if (!cs.identical) warnings.push(`Warning: ${cs.warning || "These runs did not use identical cases."}`);
+  if (sp.warning) warnings.push(`Warning: ${sp.warning}`);
   warn.textContent = warnings.join(" ");
   warn.classList.toggle("hidden", warnings.length === 0);
   document.getElementById("compareCategories").innerHTML = Object.entries(cmp.categories || {}).map(([name, g]) =>
